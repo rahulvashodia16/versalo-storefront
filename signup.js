@@ -8,13 +8,21 @@
   window.dataLayer = window.dataLayer || [];
   form.noValidate = true;
 
+  function validEmail(value) {
+    // Chrome accepts consecutive dots in the local part and single-label domains.
+    if (!email.validity.valid) return false;
+    const [local, domain] = value.split("@");
+    return domain?.includes(".") && !local.startsWith(".") &&
+      !local.endsWith(".") && !local.includes("..");
+  }
+
   function validate(field) {
     const error = document.getElementById(field.id + "-error");
     const value = field.value.trim();
     let message = "";
     if (field === name && !value) {
       message = "Enter your name.";
-    } else if (field === email && (!field.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+    } else if (field === email && !validEmail(value)) {
       message = "Enter a valid email address, like you@shop.com.";
     }
     error.textContent = message;
